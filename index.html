@@ -51,7 +51,7 @@ h2 {
 .mon {
     display: flex;
     align-items: center;
-    padding: 12px;
+    padding: 8px;
     border: 1px solid #ddd;
     border-radius: 7px;
 }
@@ -67,25 +67,38 @@ h2 {
     font-weight: bold;
 }
 
-.mon button:active {
+.mon button:hover {
     background: #bbdefb;
+}
+
+.mon button:active {
+    transform: scale(0.98);
 }
 
 /* TÌM KIẾM */
 
-#timKiem {
+.tim-kiem {
+    background: white;
+    padding: 12px;
+    margin-bottom: 15px;
+    border-radius: 10px;
+    box-shadow: 0 2px 5px #ddd;
+}
+
+.tim-kiem input {
     width: 100%;
     padding: 14px;
-    margin: 5px 0 15px;
     border: 2px solid #2196f3;
     border-radius: 8px;
     font-size: 16px;
     outline: none;
 }
 
-#timKiem:focus {
+.tim-kiem input:focus {
     border-color: #1565c0;
 }
+
+/* ĐƠN HÀNG */
 
 .donhang {
     background: white;
@@ -128,6 +141,8 @@ h2 {
     text-align: right;
     margin-top: 20px;
 }
+
+/* FORM THÊM MÓN */
 
 .form-them {
     background: white;
@@ -192,16 +207,20 @@ input, select {
 <h2>📋 MENU ĐỒ UỐNG</h2>
 
 <!-- Ô TÌM KIẾM -->
-<input
-    type="text"
-    id="timKiem"
-    placeholder="🔍 Nhập tên món cần tìm..."
-    oninput="hienThiMenu()"
->
+
+<div class="tim-kiem">
+    <input
+        type="text"
+        id="timKiem"
+        placeholder="🔍 Nhập tên món cần tìm..."
+        oninput="hienThiMenu()"
+    >
+</div>
 
 <div id="menu"></div>
 
 <!-- ĐƠN HÀNG -->
+
 <div class="donhang">
 
     <h2>🛒 ĐƠN HÀNG</h2>
@@ -221,14 +240,12 @@ input, select {
 </div>
 
 <!-- THÊM MÓN -->
+
 <div class="form-them">
 
     <h2>➕ THÊM MÓN MỚI</h2>
 
-    <input
-        id="tenMon"
-        placeholder="Tên đồ uống"
-    >
+    <input id="tenMon" placeholder="Tên đồ uống">
 
     <input
         id="giaMon"
@@ -255,9 +272,7 @@ input, select {
 
 <script>
 
-// ==============================
 // MENU BAN ĐẦU
-// ==============================
 
 let menuMacDinh = [
 
@@ -315,72 +330,50 @@ let menuMacDinh = [
 
 ];
 
-// ==============================
 // LƯU MENU
-// ==============================
 
-let menu;
+let menu = JSON.parse(localStorage.getItem("menu")) || menuMacDinh;
 
-try {
-    let menuDaLuu = localStorage.getItem("menu");
-    menu = menuDaLuu ? JSON.parse(menuDaLuu) : menuMacDinh;
-    if (!Array.isArray(menu)) menu = menuMacDinh;
-} catch (e) {
-    menu = menuMacDinh;
-}
+// ĐƠN HÀNG
 
 let donHang = [];
 
 function luuMenu() {
-    localStorage.setItem(
-        "menu",
-        JSON.stringify(menu)
-    );
+    localStorage.setItem("menu", JSON.stringify(menu));
 }
 
-// ==============================
-// CHUẨN HÓA TÌM KIẾM
-// ==============================
-
-function chuanHoa(chuoi) {
-
-    return chuoi
-        .toLowerCase()
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .replace(/đ/g, "d")
-        .trim();
-
-}
-
-// ==============================
-// HIỂN THỊ MENU + TÌM KIẾM
-// ==============================
+// HIỂN THỊ MENU VÀ TÌM KIẾM
 
 function hienThiMenu() {
 
     let noiDung = "";
 
-    let tuKhoa = chuanHoa(
-        document.getElementById("timKiem").value
-    );
+    let tuKhoa = document
+        .getElementById("timKiem")
+        .value
+        .trim()
+        .toLowerCase();
 
-    // LỌC MÓN
+    // LỌC MÓN THEO TÊN
+
     let menuLoc = menu
         .map((mon, index) => ({
             ...mon,
-            index: index
+            indexGoc: index
         }))
         .filter(mon =>
-            chuanHoa(mon.ten).includes(tuKhoa)
+            mon.ten.toLowerCase().includes(tuKhoa)
         );
 
     // KHÔNG TÌM THẤY
+
     if(menuLoc.length === 0) {
 
         document.getElementById("menu").innerHTML = `
-            <div class="nhom">
-                Không tìm thấy món phù hợp!
+            <div class="nhom" style="text-align:center">
+                <h3 style="color:red">
+                    Không tìm thấy món nào!
+                </h3>
             </div>
         `;
 
@@ -388,9 +381,8 @@ function hienThiMenu() {
     }
 
     // LẤY DANH SÁCH NHÓM
-    let cacNhom = [
-        ...new Set(menuLoc.map(m => m.nhom))
-    ];
+
+    let cacNhom = [...new Set(menuLoc.map(m => m.nhom))];
 
     cacNhom.forEach(nhom => {
 
@@ -407,7 +399,7 @@ function hienThiMenu() {
                 noiDung += `
                 <div class="mon">
 
-                    <button onclick="themVaoDon(${mon.index})">
+                    <button onclick="themVaoDon(${mon.indexGoc})">
                         ${mon.ten}<br>
                         ${mon.gia.toLocaleString("vi-VN")}đ
                     </button>
@@ -430,17 +422,13 @@ function hienThiMenu() {
 
 }
 
-// ==============================
 // THÊM MÓN VÀO ĐƠN
-// ==============================
 
 function themVaoDon(index) {
 
     let mon = menu[index];
 
-    let daCo = donHang.find(m =>
-        m.ten === mon.ten && m.gia === mon.gia
-    );
+    let daCo = donHang.find(m => m.ten === mon.ten);
 
     if(daCo) {
 
@@ -460,9 +448,7 @@ function themVaoDon(index) {
 
 }
 
-// ==============================
 // HIỂN THỊ ĐƠN HÀNG
-// ==============================
 
 function hienThiDonHang() {
 
@@ -484,25 +470,17 @@ function hienThiDonHang() {
             </div>
 
             <button class="nut tru"
-                onclick="giamMon(${index})">
-                −
-            </button>
+                onclick="giamMon(${index})">−</button>
 
             <b>${mon.soLuong}</b>
 
             <button class="nut cong"
-                onclick="tangMon(${index})">
-                +
-            </button>
+                onclick="tangMon(${index})">+</button>
 
-            <b>
-                ${thanhTien.toLocaleString("vi-VN")}đ
-            </b>
+            <b>${thanhTien.toLocaleString("vi-VN")}đ</b>
 
             <button class="nut xoa"
-                onclick="xoaMonDon(${index})">
-                ✕
-            </button>
+                onclick="xoaMonDon(${index})">✕</button>
 
         </div>
         `;
@@ -517,9 +495,7 @@ function hienThiDonHang() {
 
 }
 
-// ==============================
 // TĂNG SỐ LƯỢNG
-// ==============================
 
 function tangMon(index) {
 
@@ -529,9 +505,7 @@ function tangMon(index) {
 
 }
 
-// ==============================
 // GIẢM SỐ LƯỢNG
-// ==============================
 
 function giamMon(index) {
 
@@ -545,9 +519,7 @@ function giamMon(index) {
 
 }
 
-// ==============================
 // XÓA MÓN KHỎI ĐƠN
-// ==============================
 
 function xoaMonDon(index) {
 
@@ -557,9 +529,7 @@ function xoaMonDon(index) {
 
 }
 
-// ==============================
 // XÓA TOÀN BỘ ĐƠN
-// ==============================
 
 function xoaHet() {
 
@@ -573,25 +543,17 @@ function xoaHet() {
 
 }
 
-// ==============================
-// THÊM MÓN MỚI
-// ==============================
+// THÊM MÓN MỚI VÀO MENU
 
 function themMon() {
 
-    let ten = document
-        .getElementById("tenMon")
-        .value.trim();
+    let ten = document.getElementById("tenMon").value.trim();
 
-    let gia = Number(
-        document.getElementById("giaMon").value
-    );
+    let gia = Number(document.getElementById("giaMon").value);
 
-    let nhom = document
-        .getElementById("nhomMon")
-        .value;
+    let nhom = document.getElementById("nhomMon").value;
 
-    if(!ten || !Number.isFinite(gia) || gia <= 0) {
+    if(!ten || gia <= 0 || !Number.isFinite(gia)) {
 
         alert("Vui lòng nhập tên và giá hợp lệ!");
 
@@ -617,9 +579,7 @@ function themMon() {
 
 }
 
-// ==============================
 // KHỞI ĐỘNG
-// ==============================
 
 hienThiMenu();
 
