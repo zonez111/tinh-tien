@@ -1,0 +1,493 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quản lý đồ uống</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f6f8;
+    margin: 0;
+    padding: 15px;
+    color: #333;
+}
+
+.container {
+    max-width: 850px;
+    margin: auto;
+}
+
+h1 {
+    text-align: center;
+    color: #2196f3;
+}
+
+h2 {
+    font-size: 19px;
+    margin-top: 20px;
+}
+
+.nhom {
+    background: white;
+    padding: 15px;
+    margin-bottom: 15px;
+    border-radius: 10px;
+    box-shadow: 0 2px 5px #ddd;
+}
+
+.danh-sach {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+}
+
+.mon {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 7px;
+    gap: 5px;
+}
+
+.mon button {
+    flex: 1;
+    background: #e3f2fd;
+    color: #1565c0;
+    border: none;
+    padding: 10px 5px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.mon button:active {
+    background: #bbdefb;
+}
+
+.xoa-menu {
+    background: #ffebee;
+    color: red;
+    border: none;
+    padding: 7px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.donhang {
+    background: white;
+    padding: 15px;
+    border-radius: 10px;
+    margin-top: 20px;
+    box-shadow: 0 2px 5px #ddd;
+}
+
+.mon-don {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 5px;
+    padding: 10px 0;
+    border-bottom: 1px solid #eee;
+}
+
+.nut {
+    padding: 7px 11px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.cong, .tru {
+    background: #e3f2fd;
+    color: #1565c0;
+}
+
+.xoa {
+    background: #ffebee;
+    color: red;
+}
+
+.tong {
+    font-size: 23px;
+    font-weight: bold;
+    color: #e53935;
+    text-align: right;
+    margin-top: 20px;
+}
+
+.form-them {
+    background: white;
+    padding: 15px;
+    margin-top: 20px;
+    border-radius: 10px;
+}
+
+input, select {
+    width: 100%;
+    padding: 11px;
+    margin: 6px 0;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font-size: 15px;
+}
+
+.them {
+    width: 100%;
+    padding: 12px;
+    background: #2196f3;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+.xoa-het {
+    width: 100%;
+    padding: 12px;
+    background: #e53935;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    margin-top: 15px;
+    cursor: pointer;
+}
+
+@media(max-width: 480px) {
+    body {
+        padding: 8px;
+    }
+
+    .danh-sach {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>☕ QUẢN LÝ ĐỒ UỐNG</h1>
+
+<h2>📋 MENU ĐỒ UỐNG</h2>
+
+<div id="menu"></div>
+
+<div class="donhang">
+    <h2>🛒 ĐƠN HÀNG</h2>
+
+    <div id="donHang">
+        Chưa có món nào!
+    </div>
+
+    <div class="tong" id="tongTien">
+        Tổng: 0đ
+    </div>
+
+    <button class="xoa-het" onclick="xoaHet()">
+        XÓA TOÀN BỘ ĐƠN HÀNG
+    </button>
+</div>
+
+<div class="form-them">
+    <h2>➕ THÊM MÓN MỚI</h2>
+
+    <input id="tenMon" placeholder="Tên đồ uống">
+
+    <input id="giaMon" type="number"
+           placeholder="Giá tiền (VD: 20000)">
+
+    <select id="nhomMon">
+        <option value="Classic">Classic</option>
+        <option value="Trà tắc">Trà tắc</option>
+        <option value="Siêu nhân sữa">Siêu nhân sữa</option>
+        <option value="Sành điệu">Sành điệu</option>
+        <option value="Luxury">Luxury</option>
+        <option value="Topping">Topping</option>
+    </select>
+
+    <button class="them" onclick="themMon()">
+        THÊM VÀO MENU
+    </button>
+</div>
+
+</div>
+
+<script>
+
+// MENU BAN ĐẦU
+
+let menuMacDinh = [
+    {ten:"Đen đá",gia:20000,nhom:"Classic"},
+    {ten:"Nâu đá",gia:25000,nhom:"Classic"},
+    {ten:"Trà Life",gia:22000,nhom:"Classic"},
+    {ten:"Lipton",gia:22000,nhom:"Classic"},
+    {ten:"Lipton sữa",gia:25000,nhom:"Classic"},
+    {ten:"Sâm dứa sữa",gia:25000,nhom:"Classic"},
+
+    {ten:"Trà tắc",gia:22000,nhom:"Trà tắc"},
+    {ten:"Tắc xí muội",gia:25000,nhom:"Trà tắc"},
+    {ten:"Trà chanh đào",gia:25000,nhom:"Trà tắc"},
+    {ten:"Trà tắc xí muội",gia:28000,nhom:"Trà tắc"},
+    {ten:"Trà chanh bạc hà",gia:28000,nhom:"Trà tắc"},
+    {ten:"Cacao sữa",gia:30000,nhom:"Trà tắc"},
+
+    {ten:"Bạc xỉu",gia:28000,nhom:"Siêu nhân sữa"},
+    {ten:"Cà phê muối",gia:30000,nhom:"Siêu nhân sữa"},
+    {ten:"Cà phê tan vị",gia:32000,nhom:"Siêu nhân sữa"},
+    {ten:"Cà phê Matcha",gia:32000,nhom:"Siêu nhân sữa"},
+    {ten:"Latte Matcha",gia:30000,nhom:"Siêu nhân sữa"},
+    {ten:"Latte Matcha Dâu",gia:35000,nhom:"Siêu nhân sữa"},
+    {ten:"Latte Matcha Đào",gia:35000,nhom:"Siêu nhân sữa"},
+
+    {ten:"Soda Đào",gia:30000,nhom:"Sành điệu"},
+    {ten:"Soda Xoài",gia:30000,nhom:"Sành điệu"},
+    {ten:"Soda Vải",gia:30000,nhom:"Sành điệu"},
+    {ten:"Soda Dâu",gia:30000,nhom:"Sành điệu"},
+    {ten:"Soda Việt quất",gia:30000,nhom:"Sành điệu"},
+    {ten:"Sữa chua Đào",gia:32000,nhom:"Sành điệu"},
+    {ten:"Sữa chua Xoài",gia:32000,nhom:"Sành điệu"},
+    {ten:"Sữa chua Vải",gia:32000,nhom:"Sành điệu"},
+    {ten:"Sữa chua Dâu",gia:32000,nhom:"Sành điệu"},
+    {ten:"Sữa chua Việt quất",gia:32000,nhom:"Sành điệu"},
+
+    {ten:"Trà Việt quất",gia:28000,nhom:"Luxury"},
+    {ten:"Trà Lệ Chi(vải)",gia:30000,nhom:"Luxury"},
+    {ten:"Trà Đào tẩu",gia:30000,nhom:"Luxury"},
+    {ten:"Trà Táo",gia:32000,nhom:"Luxury"},
+    {ten:"Trà Dâu",gia:32000,nhom:"Luxury"},
+
+    {ten:"Trân châu trắng",gia:5000,nhom:"Topping"},
+    {ten:"Thạch Vừa Vừa",gia:5000,nhom:"Topping"},
+    {ten:"Đánh tráng",gia:10000,nhom:"Topping"},
+    {ten:"Đánh Que Cacao",gia:15000,nhom:"Topping"},
+    {ten:"Đánh Que Matcha",gia:15000,nhom:"Topping"},
+    {ten:"Đánh Gấu",gia:15000,nhom:"Topping"}
+];
+
+// LƯU MENU
+
+let menu = JSON.parse(localStorage.getItem("menu")) || menuMacDinh;
+
+// ĐƠN HÀNG
+
+let donHang = [];
+
+function luuMenu() {
+    localStorage.setItem("menu",JSON.stringify(menu));
+}
+
+// HIỂN THỊ MENU
+
+function hienThiMenu() {
+
+    let noiDung = "";
+    let cacNhom = [...new Set(menu.map(m => m.nhom))];
+
+    cacNhom.forEach(nhom => {
+
+        noiDung += `
+        <div class="nhom">
+            <h2>${nhom}</h2>
+            <div class="danh-sach">
+        `;
+
+        menu.forEach((mon,index) => {
+
+            if(mon.nhom === nhom) {
+
+                noiDung += `
+                <div class="mon">
+                    <button onclick="themVaoDon(${index})">
+                        ${mon.ten}<br>
+                        ${mon.gia.toLocaleString("vi-VN")}đ
+                    </button>
+
+                    <button class="xoa-menu"
+                        onclick="xoaMonMenu(${index})">
+                        ✕
+                    </button>
+                </div>
+                `;
+
+            }
+
+        });
+
+        noiDung += `
+            </div>
+        </div>
+        `;
+
+    });
+
+    document.getElementById("menu").innerHTML = noiDung;
+}
+
+// THÊM MÓN VÀO ĐƠN
+
+function themVaoDon(index) {
+
+    let mon = menu[index];
+
+    let daCo = donHang.find(m => m.ten === mon.ten);
+
+    if(daCo) {
+        daCo.soLuong++;
+    } else {
+        donHang.push({
+            ten:mon.ten,
+            gia:mon.gia,
+            soLuong:1
+        });
+    }
+
+    hienThiDonHang();
+}
+
+// HIỂN THỊ ĐƠN HÀNG
+
+function hienThiDonHang() {
+
+    let noiDung = "";
+    let tong = 0;
+
+    donHang.forEach((mon,index) => {
+
+        let thanhTien = mon.gia * mon.soLuong;
+        tong += thanhTien;
+
+        noiDung += `
+        <div class="mon-don">
+
+            <div style="flex:1">
+                <b>${mon.ten}</b><br>
+                ${mon.gia.toLocaleString("vi-VN")}đ
+            </div>
+
+            <button class="nut tru"
+                onclick="giamMon(${index})">−</button>
+
+            <b>${mon.soLuong}</b>
+
+            <button class="nut cong"
+                onclick="tangMon(${index})">+</button>
+
+            <b>${thanhTien.toLocaleString("vi-VN")}đ</b>
+
+            <button class="nut xoa"
+                onclick="xoaMonDon(${index})">✕</button>
+
+        </div>
+        `;
+
+    });
+
+    document.getElementById("donHang").innerHTML =
+        noiDung || "Chưa có món nào!";
+
+    document.getElementById("tongTien").innerText =
+        "Tổng: " + tong.toLocaleString("vi-VN") + "đ";
+
+}
+
+// TĂNG SỐ LƯỢNG
+
+function tangMon(index) {
+    donHang[index].soLuong++;
+    hienThiDonHang();
+}
+
+// GIẢM SỐ LƯỢNG
+
+function giamMon(index) {
+    donHang[index].soLuong--;
+
+    if(donHang[index].soLuong <= 0) {
+        donHang.splice(index,1);
+    }
+
+    hienThiDonHang();
+}
+
+// XÓA MÓN KHỎI ĐƠN
+
+function xoaMonDon(index) {
+    donHang.splice(index,1);
+    hienThiDonHang();
+}
+
+// XÓA TOÀN BỘ ĐƠN
+
+function xoaHet() {
+
+    if(confirm("Bạn có chắc muốn xóa toàn bộ đơn hàng?")) {
+        donHang = [];
+        hienThiDonHang();
+    }
+
+}
+
+// THÊM MÓN MỚI VÀO MENU
+
+function themMon() {
+
+    let ten = document.getElementById("tenMon").value.trim();
+    let gia = Number(document.getElementById("giaMon").value);
+    let nhom = document.getElementById("nhomMon").value;
+
+    if(!ten || gia <= 0 || !Number.isFinite(gia)) {
+        alert("Vui lòng nhập tên và giá hợp lệ!");
+        return;
+    }
+
+    menu.push({
+        ten:ten,
+        gia:gia,
+        nhom:nhom
+    });
+
+    luuMenu();
+    hienThiMenu();
+
+    document.getElementById("tenMon").value = "";
+    document.getElementById("giaMon").value = "";
+
+    alert("Đã thêm món mới!");
+
+}
+
+// XÓA MÓN KHỎI MENU
+
+function xoaMonMenu(index) {
+
+    if(confirm("Bạn có chắc muốn xóa món này khỏi menu?")) {
+
+        menu.splice(index,1);
+        luuMenu();
+        hienThiMenu();
+
+    }
+
+}
+
+// KHỞI ĐỘNG
+
+hienThiMenu();
+hienThiDonHang();
+
+</script>
+
+</body>
+</html>
