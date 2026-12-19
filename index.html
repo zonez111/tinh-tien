@@ -50,20 +50,18 @@ h2 {
 
 .mon {
     display: flex;
-    justify-content: space-between;
     align-items: center;
     padding: 12px;
     border: 1px solid #ddd;
     border-radius: 7px;
-    gap: 5px;
 }
 
 .mon button {
-    flex: 1;
+    width: 100%;
     background: #e3f2fd;
     color: #1565c0;
     border: none;
-    padding: 10px 5px;
+    padding: 12px 5px;
     border-radius: 5px;
     cursor: pointer;
     font-weight: bold;
@@ -71,15 +69,6 @@ h2 {
 
 .mon button:active {
     background: #bbdefb;
-}
-
-.xoa-menu {
-    background: #ffebee;
-    color: red;
-    border: none;
-    padding: 7px;
-    border-radius: 5px;
-    cursor: pointer;
 }
 
 .donhang {
@@ -169,6 +158,10 @@ input, select {
 
     .danh-sach {
         grid-template-columns: 1fr;
+    }
+
+    .mon-don {
+        flex-wrap: wrap;
     }
 }
 </style>
@@ -280,12 +273,10 @@ let menuMacDinh = [
 
 let menu = JSON.parse(localStorage.getItem("menu")) || menuMacDinh;
 
-// ĐƠN HÀNG
-
 let donHang = [];
 
 function luuMenu() {
-    localStorage.setItem("menu",JSON.stringify(menu));
+    localStorage.setItem("menu", JSON.stringify(menu));
 }
 
 // HIỂN THỊ MENU
@@ -303,7 +294,7 @@ function hienThiMenu() {
             <div class="danh-sach">
         `;
 
-        menu.forEach((mon,index) => {
+        menu.forEach((mon, index) => {
 
             if(mon.nhom === nhom) {
 
@@ -312,11 +303,6 @@ function hienThiMenu() {
                     <button onclick="themVaoDon(${index})">
                         ${mon.ten}<br>
                         ${mon.gia.toLocaleString("vi-VN")}đ
-                    </button>
-
-                    <button class="xoa-menu"
-                        onclick="xoaMonMenu(${index})">
-                        ✕
                     </button>
                 </div>
                 `;
@@ -347,9 +333,9 @@ function themVaoDon(index) {
         daCo.soLuong++;
     } else {
         donHang.push({
-            ten:mon.ten,
-            gia:mon.gia,
-            soLuong:1
+            ten: mon.ten,
+            gia: mon.gia,
+            soLuong: 1
         });
     }
 
@@ -363,7 +349,7 @@ function hienThiDonHang() {
     let noiDung = "";
     let tong = 0;
 
-    donHang.forEach((mon,index) => {
+    donHang.forEach((mon, index) => {
 
         let thanhTien = mon.gia * mon.soLuong;
         tong += thanhTien;
@@ -399,7 +385,6 @@ function hienThiDonHang() {
 
     document.getElementById("tongTien").innerText =
         "Tổng: " + tong.toLocaleString("vi-VN") + "đ";
-
 }
 
 // TĂNG SỐ LƯỢNG
@@ -412,10 +397,11 @@ function tangMon(index) {
 // GIẢM SỐ LƯỢNG
 
 function giamMon(index) {
+
     donHang[index].soLuong--;
 
     if(donHang[index].soLuong <= 0) {
-        donHang.splice(index,1);
+        donHang.splice(index, 1);
     }
 
     hienThiDonHang();
@@ -424,7 +410,7 @@ function giamMon(index) {
 // XÓA MÓN KHỎI ĐƠN
 
 function xoaMonDon(index) {
-    donHang.splice(index,1);
+    donHang.splice(index, 1);
     hienThiDonHang();
 }
 
@@ -453,9 +439,9 @@ function themMon() {
     }
 
     menu.push({
-        ten:ten,
-        gia:gia,
-        nhom:nhom
+        ten: ten,
+        gia: gia,
+        nhom: nhom
     });
 
     luuMenu();
@@ -465,20 +451,6 @@ function themMon() {
     document.getElementById("giaMon").value = "";
 
     alert("Đã thêm món mới!");
-
-}
-
-// XÓA MÓN KHỎI MENU
-
-function xoaMonMenu(index) {
-
-    if(confirm("Bạn có chắc muốn xóa món này khỏi menu?")) {
-
-        menu.splice(index,1);
-        luuMenu();
-        hienThiMenu();
-
-    }
 
 }
 
